@@ -1,0 +1,2338 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Campus Virtual: L贸gica Matem谩tica F. Flor</title>
+    <style>
+        :root {
+            --primary: #4a6fa5;
+            --secondary: #6b8cae;
+            --accent: #ff6b6b;
+            --light: #f8f9fa;
+            --dark: #343a40;
+            --success: #28a745;
+            --warning: #ffc107;
+            --danger: #dc3545;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f5f7fa;
+            color: var(--dark);
+            line-height: 1.6;
+        }
+
+        .container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 280px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 20px 0;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            box-shadow: 3px 0 15px rgba(0,0,0,0.1);
+            z-index: 100;
+        }
+
+        .sidebar-header {
+            padding: 0 20px 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+            margin-bottom: 20px;
+        }
+
+        .sidebar-header h1 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .progress-container {
+            padding: 0 20px 20px;
+            margin-bottom: 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+            font-size: 0.9rem;
+        }
+
+        .progress-bar {
+            height: 10px;
+            background-color: rgba(255,255,255,0.3);
+            border-radius: 5px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background-color: #ffcc5c;
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+
+        .badges-container {
+            padding: 0 20px 20px;
+            margin-bottom: 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .badges-container h3 {
+            margin-bottom: 10px;
+            font-size: 1rem;
+        }
+
+        .badges-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+
+        .badge {
+            background-color: rgba(255,255,255,0.2);
+            padding: 8px;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 0.8rem;
+            transition: all 0.3s;
+        }
+
+        .badge.locked {
+            opacity: 0.5;
+        }
+
+        .badge.unlocked {
+            background-color: rgba(255,255,255,0.9);
+            color: var(--primary);
+            transform: scale(1.05);
+            box-shadow: 0 0 10px rgba(255,255,255,0.5);
+        }
+
+        .nav-menu {
+            padding: 0 10px;
+        }
+
+        .nav-section {
+            margin-bottom: 15px;
+        }
+
+        .nav-section h3 {
+            padding: 10px 15px;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: rgba(255,255,255,0.8);
+        }
+
+        .nav-links {
+            list-style: none;
+        }
+
+        .nav-links li {
+            margin-bottom: 5px;
+        }
+
+        .nav-links a {
+            display: block;
+            padding: 10px 20px;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            transition: all 0.3s;
+            font-size: 0.95rem;
+        }
+
+        .nav-links a:hover, .nav-links a.active {
+            background-color: rgba(255,255,255,0.2);
+            transform: translateX(5px);
+        }
+
+        .nav-links a.completed {
+            background-color: rgba(40, 167, 69, 0.3);
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            margin-left: 280px;
+            padding: 30px;
+            transition: margin-left 0.3s;
+        }
+
+        .module-container {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+            padding: 30px;
+            margin-bottom: 30px;
+            display: none;
+        }
+
+        .module-container.active {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .module-header {
+            border-bottom: 3px solid var(--primary);
+            padding-bottom: 15px;
+            margin-bottom: 25px;
+        }
+
+        .module-title {
+            font-size: 2rem;
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+
+        .module-summary {
+            font-size: 1.1rem;
+            line-height: 1.7;
+            margin-bottom: 30px;
+            padding: 20px;
+            background-color: rgba(74, 111, 165, 0.05);
+            border-radius: 10px;
+            border-left: 4px solid var(--primary);
+        }
+
+        .examples-section, .visuals-section, .test-section, .games-section {
+            margin-bottom: 40px;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            color: var(--dark);
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--secondary);
+        }
+
+        .example-card {
+            background: white;
+            border: 1px solid #e9ecef;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        .example-title {
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+        }
+
+        .example-title::before {
+            content: "馃挕";
+            margin-right: 10px;
+        }
+
+        .visual-container {
+            background: white;
+            border: 1px solid #e9ecef;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+
+        table, th, td {
+            border: 1px solid #dee2e6;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+        }
+
+        th {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+
+        .test-question {
+            background: white;
+            border: 1px solid #e9ecef;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .test-question h4 {
+            margin-bottom: 15px;
+            color: var(--dark);
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .option {
+            padding: 10px 15px;
+            background-color: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .option:hover {
+            background-color: #e9ecef;
+        }
+
+        .option.selected {
+            border-color: var(--primary);
+            background-color: rgba(74, 111, 165, 0.1);
+        }
+
+        .option.correct {
+            border-color: var(--success);
+            background-color: rgba(40, 167, 69, 0.1);
+        }
+
+        .option.incorrect {
+            border-color: var(--danger);
+            background-color: rgba(220, 53, 69, 0.1);
+        }
+
+        .feedback {
+            margin-top: 15px;
+            padding: 15px;
+            border-radius: 8px;
+            display: none;
+        }
+
+        .feedback.correct {
+            background-color: rgba(40, 167, 69, 0.2);
+            color: var(--success);
+            display: block;
+        }
+
+        .feedback.incorrect {
+            background-color: rgba(220, 53, 69, 0.2);
+            color: var(--danger);
+            display: block;
+        }
+
+        .test-controls {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #3a5a8c;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background-color: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background-color: #5a6268;
+        }
+
+        .test-score {
+            font-size: 1.2rem;
+            font-weight: 700;
+            text-align: center;
+            margin: 20px 0;
+            padding: 15px;
+            background-color: rgba(74, 111, 165, 0.1);
+            border-radius: 10px;
+            border-left: 4px solid var(--primary);
+        }
+
+        .game-container {
+            background: white;
+            border: 1px solid #e9ecef;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .game-instructions {
+            margin-bottom: 20px;
+            padding: 15px;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid var(--accent);
+        }
+
+        .match-game {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .match-column {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .match-item {
+            padding: 15px;
+            background-color: #f8f9fa;
+            border: 2px dashed #dee2e6;
+            border-radius: 8px;
+            cursor: grab;
+            transition: all 0.3s;
+        }
+
+        .match-item.dragging {
+            opacity: 0.5;
+            transform: scale(1.05);
+        }
+
+        .match-item.matched {
+            background-color: rgba(40, 167, 69, 0.1);
+            border-color: var(--success);
+        }
+
+        .drop-zone {
+            min-height: 60px;
+            padding: 15px;
+            background-color: #e9ecef;
+            border: 2px dashed #adb5bd;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+
+        .drop-zone.drag-over {
+            background-color: #dee2e6;
+            border-color: var(--primary);
+        }
+
+        .drop-zone.matched {
+            background-color: rgba(40, 167, 69, 0.2);
+            border-color: var(--success);
+        }
+
+        .timeline-container {
+            position: relative;
+            padding: 50px 0;
+        }
+
+        .timeline {
+            position: relative;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .timeline::after {
+            content: '';
+            position: absolute;
+            width: 6px;
+            background-color: var(--primary);
+            top: 0;
+            bottom: 0;
+            left: 50%;
+            margin-left: -3px;
+        }
+
+        .timeline-item {
+            padding: 10px 40px;
+            position: relative;
+            width: 50%;
+            box-sizing: border-box;
+        }
+
+        .timeline-item::after {
+            content: '';
+            position: absolute;
+            width: 25px;
+            height: 25px;
+            right: -17px;
+            background-color: white;
+            border: 4px solid var(--accent);
+            top: 15px;
+            border-radius: 50%;
+            z-index: 1;
+        }
+
+        .timeline-item.left {
+            left: 0;
+        }
+
+        .timeline-item.right {
+            left: 50%;
+        }
+
+        .timeline-item.right::after {
+            left: -16px;
+        }
+
+        .timeline-content {
+            padding: 20px;
+            background-color: white;
+            position: relative;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .timeline-content h3 {
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+
+        .timeline-content .date {
+            font-weight: bold;
+            color: var(--accent);
+            margin-bottom: 10px;
+        }
+
+        .glossary-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .glossary-term {
+            background: white;
+            border: 1px solid #e9ecef;
+            border-radius: 10px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        .glossary-term:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            border-color: var(--primary);
+        }
+
+        .glossary-term h4 {
+            color: var(--primary);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+        }
+
+        .glossary-term h4::before {
+            content: "馃摉";
+            margin-right: 10px;
+        }
+
+        .glossary-definition {
+            display: none;
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid #e9ecef;
+        }
+
+        .glossary-term.active .glossary-definition {
+            display: block;
+        }
+
+        .simulator-container {
+            background: white;
+            border: 1px solid #e9ecef;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .simulator-controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .simulator-input {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .simulator-input label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .simulator-input select, .simulator-input input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #dee2e6;
+            border-radius: 5px;
+            font-size: 1rem;
+        }
+
+        .truth-table {
+            overflow-x: auto;
+            margin-top: 20px;
+        }
+
+        .truth-table table {
+            min-width: 100%;
+            text-align: center;
+        }
+
+        .achievement-notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background-color: var(--success);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            transform: translateX(100%);
+            transition: transform 0.5s ease;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .achievement-notification.show {
+            transform: translateX(0);
+        }
+
+        .achievement-notification::before {
+            content: "馃弳";
+            font-size: 1.5rem;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                height: auto;
+                position: relative;
+                box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+            }
+
+            .main-content {
+                margin-left: 0;
+                padding: 20px;
+            }
+
+            .timeline::after {
+                left: 31px;
+            }
+
+            .timeline-item {
+                width: 100%;
+                padding-left: 70px;
+                padding-right: 25px;
+            }
+
+            .timeline-item.right {
+                left: 0;
+            }
+
+            .timeline-item::after {
+                left: 15px;
+            }
+
+            .match-game {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <h1>Campus Virtual: L贸gica Matem谩tica F. Flor</h1>
+            </div>
+
+            <div class="progress-container">
+                <div class="progress-label">
+                    <span>Progreso Global</span>
+                    <span id="progress-percent">0%</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progress-fill"></div>
+                </div>
+            </div>
+
+            <div class="badges-container">
+                <h3>Logros y Medallas</h3>
+                <div class="badges-grid">
+                    <div class="badge" id="badge1" data-name="Principiante de la L贸gica">Principiante de la L贸gica</div>
+                    <div class="badge" id="badge2" data-name="Maestro de Proposiciones">Maestro de Proposiciones</div>
+                    <div class="badge" id="badge3" data-name="Experto en Conectivos">Experto en Conectivos</div>
+                    <div class="badge" id="badge4" data-name="Genio de Tablas de Verdad">Genio de Tablas de Verdad</div>
+                    <div class="badge" id="badge5" data-name="Campe贸n de Inferencias">Campe贸n de Inferencias</div>
+                    <div class="badge" id="badge6" data-name="Gran Maestro L贸gico">Gran Maestro L贸gico</div>
+                </div>
+            </div>
+
+            <div class="nav-menu">
+                <div class="nav-section">
+                    <h3>M贸dulos</h3>
+                    <ul class="nav-links">
+                        <li><a href="#module1" class="nav-link" data-module="1">1. Introducci贸n a la L贸gica</a></li>
+                        <li><a href="#module2" class="nav-link" data-module="2">2. Proposiciones y Enunciados</a></li>
+                        <li><a href="#module3" class="nav-link" data-module="3">3. Conectivos L贸gicos</a></li>
+                        <li><a href="#module4" class="nav-link" data-module="4">4. Tablas de Verdad</a></li>
+                        <li><a href="#module5" class="nav-link" data-module="5">5. Inferencia L贸gica</a></li>
+                    </ul>
+                </div>
+
+                <div class="nav-section">
+                    <h3>Herramientas</h3>
+                    <ul class="nav-links">
+                        <li><a href="#games" class="nav-link" data-section="games">Juegos Interactivos</a></li>
+                        <li><a href="#timeline" class="nav-link" data-section="timeline">L铆nea de Tiempo</a></li>
+                        <li><a href="#glossary" class="nav-link" data-section="glossary">Glosario Din谩mico</a></li>
+                        <li><a href="#simulator" class="nav-link" data-section="simulator">Simulador L贸gico</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Module 1 -->
+            <div class="module-container" id="module1">
+                <div class="module-header">
+                    <h2 class="module-title">M贸dulo 1: Introducci贸n a la L贸gica Matem谩tica</h2>
+                </div>
+                <div class="module-summary">
+                    <p>La l贸gica matem谩tica es la disciplina que estudia los m茅todos de razonamiento mediante reglas y t茅cnicas para determinar si un argumento es v谩lido. En matem谩ticas, todos los temas se razonan desde el punto de vista l贸gico, por lo que es fundamental comprender c贸mo se estructuran las proposiciones matem谩ticas y c贸mo determinar su validez.</p>
+                    <p>La validez de una proposici贸n significa que es verdadera o falsa, pero nunca puede ser ambas cosas a la vez. A lo largo de este curso, aprender谩s a utilizar los conectivos l贸gicos y a determinar cu谩ndo una disyunci贸n, conjunci贸n o condicional es verdadera o falsa.</p>
+                </div>
+
+                <div class="examples-section">
+                    <h3 class="section-title">Ejemplos Pr谩cticos</h3>
+                    <div class="example-card">
+                        <h4 class="example-title">Ejemplo 1: Importancia de la l贸gica en matem谩ticas</h4>
+                        <p>En matem谩ticas, cuando decimos "Si un n煤mero es par, entonces es divisible por 2", estamos haciendo una afirmaci贸n l贸gica. Esta proposici贸n debe ser evaluada para determinar su validez. Si encontramos un n煤mero par que no sea divisible por 2, la proposici贸n ser铆a falsa. Pero como todos los n煤meros pares son divisibles por 2, esta proposici贸n es verdadera.</p>
+                    </div>
+                    <div class="example-card">
+                        <h4 class="example-title">Ejemplo 2: Validez en la vida cotidiana</h4>
+                        <p>Imagina que est谩s programando un sistema de seguridad que dice: "Si se detecta movimiento y son las 3 AM, entonces activar alarma". Este sistema utiliza l贸gica matem谩tica (una conjunci贸n dentro de una condicional). Para que funcione correctamente, debes entender cu谩ndo esta proposici贸n es verdadera o falsa, lo que determinar谩 si la alarma se activa o no.</p>
+                    </div>
+                </div>
+
+                <div class="visuals-section">
+                    <h3 class="section-title">Recursos Visuales</h3>
+                    <div class="visual-container">
+                        <h4>Relaci贸n entre L贸gica y Matem谩ticas</h4>
+                        <table>
+                            <tr>
+                                <th>Concepto L贸gico</th>
+                                <th>Aplicaci贸n en Matem谩ticas</th>
+                                <th>Ejemplo</th>
+                            </tr>
+                            <tr>
+                                <td>Proposici贸n</td>
+                                <td>Afirmaci贸n que puede ser verdadera o falsa</td>
+                                <td>"2 + 2 = 4" (Verdadero)</td>
+                            </tr>
+                            <tr>
+                                <td>Conjunci贸n (y)</td>
+                                <td>Unir dos condiciones que deben cumplirse</td>
+                                <td>"x > 0 y x < 10"</td>
+                            </tr>
+                            <tr>
+                                <td>Disyunci贸n (o)</td>
+                                <td>Al menos una de dos condiciones debe cumplirse</td>
+                                <td>"x < 0 o x > 100"</td>
+                            </tr>
+                            <tr>
+                                <td>Condicional (si... entonces...)</td>
+                                <td>Relaci贸n de implicaci贸n entre condiciones</td>
+                                <td>"Si x es par, entonces x es divisible por 2"</td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="test-section">
+                    <h3 class="section-title">Test de Autoevaluaci贸n</h3>
+                    <div class="test-question">
+                        <h4>1. 驴Qu茅 significa que una proposici贸n tenga "validez" en l贸gica matem谩tica?</h4>
+                        <div class="options">
+                            <div class="option" data-correct="false">a) Que es importante para las matem谩ticas</div>
+                            <div class="option" data-correct="true">b) Que es verdadera o falsa, pero no ambas a la vez</div>
+                            <div class="option" data-correct="false">c) Que ha sido demostrada matem谩ticamente</div>
+                            <div class="option" data-correct="false">d) Que es compleja y requiere an谩lisis profundo</div>
+                        </div>
+                        <div class="feedback"></div>
+                    </div>
+
+                    <div class="test-question">
+                        <h4>2. 驴Por qu茅 es importante la l贸gica en matem谩ticas seg煤n el texto?</h4>
+                        <div class="options">
+                            <div class="option" data-correct="false">a) Porque hace que las matem谩ticas sean m谩s divertidas</div>
+                            <div class="option" data-correct="false">b) Porque permite crear f贸rmulas m谩s complejas</div>
+                            <div class="option" data-correct="true">c) Porque todos los temas matem谩ticos se razonan desde el punto de vista l贸gico</div>
+                            <div class="option" data-correct="false">d) Porque es una materia obligatoria en la educaci贸n</div>
+                        </div>
+                        <div class="feedback"></div>
+                    </div>
+
+                    <div class="test-question">
+                        <h4>3. 驴Qu茅 aprender谩s a lo largo del curso seg煤n la introducci贸n?</h4>
+                        <div class="options">
+                            <div class="option" data-correct="false">a) Solo a identificar proposiciones matem谩ticas</div>
+                            <div class="option" data-correct="false">b) A resolver ecuaciones complejas</div>
+                            <div class="option" data-correct="true">c) A usar conectivos l贸gicos y cu谩ndo son verdaderos o falsos</div>
+                            <div class="option" data-correct="false">d) A memorizar todas las f贸rmulas l贸gicas</div>
+                        </div>
+                        <div class="feedback"></div>
+                    </div>
+
+                    <div class="test-controls">
+                        <button class="btn btn-secondary" id="reset-test1">Reiniciar Test</button>
+                        <button class="btn btn-primary" id="submit-test1">Enviar Respuestas</button>
+                    </div>
+                    <div class="test-score" id="score1">Tu puntuaci贸n aparecer谩 aqu铆</div>
+                </div>
+            </div>
+
+            <!-- Module 2 -->
+            <div class="module-container" id="module2">
+                <div class="module-header">
+                    <h2 class="module-title">M贸dulo 2: Proposiciones y Enunciados</h2>
+                </div>
+                <div class="module-summary">
+                    <p>Un enunciado es cualquier frase u oraci贸n. Algunos enunciados son mandatos, interrogaciones o expresiones de emoci贸n, mientras que otros son afirmaciones o negaciones que pueden ser verdaderas o falsas.</p>
+                    <p>Una proposici贸n es un enunciado que tiene la cualidad de ser verdadera (V) o falsa (F), pero nunca ambas cosas a la vez. Las proposiciones son el elemento fundamental de la l贸gica matem谩tica. Los enunciados que expresan exclamaciones, interrogantes o emociones no son proposiciones.</p>
+                    <p>Tambi茅n existen enunciados abiertos, que son expresiones que contienen variables y que no tienen la propiedad de ser verdaderos o falsos hasta que se asignan valores espec铆ficos a las variables.</p>
+                </div>
+
+                <div class="examples-section">
+                    <h3 class="section-title">Ejemplos Pr谩cticos</h3>
+                    <div class="example-card">
+                        <h4 class="example-title">Ejemplo 1: Identificando proposiciones</h4>
+                        <p>Considera estos enunciados: "驴Qu茅 hora es?" (interrogaci贸n, no es proposici贸n), "隆Qu茅 hermoso d铆a!" (exclamaci贸n, no es proposici贸n), "Par铆s es la capital de Francia" (afirmaci贸n que puede ser verificada como verdadera, es proposici贸n), "2 + 2 = 5" (afirmaci贸n falsa, pero a煤n as铆 es proposici贸n porque tiene un valor de verdad definido).</p>
+                    </div>
+                    <div class="example-card">
+                        <h4 class="example-title">Ejemplo 2: Enunciados abiertos en programaci贸n</h4>
+                        <p>En programaci贸n, encontramos constantemente enunciados abiertos. Por ejemplo, "x > 5" es un enunciado abierto. Cuando x = 3, la proposici贸n es falsa; cuando x = 7, la proposici贸n es verdadera. Esto es similar a las condiciones en los lenguajes de programaci贸n, donde el flujo del programa depende del valor de verdad de estas expresiones cuando se les asignan valores espec铆ficos.</p>
+                    </div>
+                </div>
+
+                <div class="visuals-section">
+                    <h3 class="section-title">Recursos Visuales</h3>
+                    <div class="visual-container">
+                        <h4>Clasificaci贸n de Enunciados</h4>
+                        <table>
+                            <tr>
+                                <th>Tipo de Enunciado</th>
+                                <th>Caracter铆sticas</th>
+                                <th>Ejemplos</th>
+                                <th>驴Es Proposici贸n?</th>
+                            </tr>
+                            <tr>
+                                <td>Interrogativo</td>
+                                <td>Formula una pregunta</td>
+                                <td>"驴Qu茅 curso te has matriculado?"</td>
+                                <td>No</td>
+                            </tr>
+                            <tr>
+                                <td>Exclamativo</td>
+                                <td>Expresa emoci贸n o mandato</td>
+                                <td>"隆Vaya r谩pido!" "隆Viva el Per煤!"</td>
+                                <td>No</td>
+                            </tr>
+                            <tr>
+                                <td>Afirmativo/Negativo</td>
+                                <td>Declara algo que puede ser V o F</td>
+                                <td>"Dos m谩s tres es igual a cinco" "5 > 8"</td>
+                                <td>S铆</td>
+                            </tr>
+                            <tr>
+                                <td>Enunciado Abierto</td>
+                                <td>Contiene variables, valor depende de ellas</td>
+                                <td>"x < 5" "x虏 + y虏 < 9"</td>
+                                <td>Solo cuando se asignan valores</td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="test-section">
+                    <h3 class="section-title">Test de Autoevaluaci贸n</h3>
+                    <div class="test-question">
+                        <h4>1. 驴Cu谩l de los siguientes es una proposici贸n seg煤n la definici贸n dada?</h4>
+                        <div class="options">
+                            <div class="option" data-correct="false">a) 驴Qu茅 hora es?</div>
+                            <div class="option" data-correct="false">b) 隆Qu茅 bonito!</div>
+                            <div class="option" data-correct="true">c) Par铆s es la capital de Francia</div>
+                            <div class="option" data-correct="false">d) Por favor, cierra la puerta</div>
+                        </div>
+                        <div class="feedback"></div>
+                    </div>
+
+                    <div class="test-question">
+                        <h4>2. 驴Qu茅 caracteriza a un enunciado abierto?</h4>
+                        <div class="options">
+                            <div class="option" data-correct="false">a) Siempre es falso</div>
+                            <div class="option" data-correct="false">b) No puede convertirse en proposici贸n</div>
+                            <div class="option" data-correct="true">c) Contiene variables y su valor de verdad depende de ellas</div>
+                            <div class="option" data-correct="false">d) Es una exclamaci贸n matem谩tica</div>
+                        </div>
+                        <div class="feedback"></div>
+                    </div>
+
+                    <div class="test-question">
+                        <h4>3. 驴Cu谩l de estos NO es una proposici贸n?</h4>
+                        <div class="options">
+                            <div class="option" data-correct="false">a) 3 + 5 = 8</div>
+                            <div class="option" data-correct="true">b) x虏 < 4y</div>
+                            <div class="option" data-correct="false">c) Todas las gallinas son aves</div>
+                            <div class="option" data-correct="false">d) 5 > 8</div>
+                        </div>
+                        <div class="feedback"></div>
+                    </div>
+
+                    <div class="test-controls">
+                        <button class="btn btn-secondary" id="reset-test2">Reiniciar Test</button>
+                        <button class="btn btn-primary" id="submit-test2">Enviar Respuestas</button>
+                    </div>
+                    <div class="test-score" id="score2">Tu puntuaci贸n aparecer谩 aqu铆</div>
+                </div>
+            </div>
+
+            <!-- Module 3 -->
+            <div class="module-container" id="module3">
+                <div class="module-header">
+                    <h2 class="module-title">M贸dulo 3: Conectivos L贸gicos</h2>
+                </div>
+                <div class="module-summary">
+                    <p>Los conectivos l贸gicos son s铆mbolos que enlazan proposiciones at贸micas sin formar parte de ellas. Estos s铆mbolos tambi茅n se conocen como operadores l贸gicos. Los conectivos l贸gicos principales que usaremos en matem谩ticas son: la conjunci贸n (鈭?, la disyunci贸n (鈭?, la condicional (鈫?, la bicondicional (鈫? y la negaci贸n (~).</p>
+                    <p>Las proposiciones simples (at贸micas) tienen un solo sujeto y un solo predicado, sin conectivos l贸gicos. Las proposiciones compuestas (moleculares) se obtienen combinando dos o m谩s proposiciones simples mediante conectivos l贸gicos.</p>
+                    <p>Es importante entender c贸mo funcionan estos conectivos, ya que palabras como "pero", "sin embargo", "adem谩s", "no obstante", "aunque", "a la vez", etc., equivalen al conectivo "鈭? (y) en l贸gica matem谩tica.</p>
+                </div>
+
+                <div class="examples-section">
+                    <h3 class="section-title">Ejemplos Pr谩cticos</h3>
+                    <div class="example-card">
+                        <h4 class="example-title">Ejemplo 1: Conjunci贸n en la vida real</h4>
+                        <p>"La bandera peruana es blanca y roja" - Aqu铆 "y" es el conectivo l贸gico de conjunci贸n. Para que toda la proposici贸n sea verdadera, ambas partes deben ser verdaderas. Si la bandera peruana tuviera otro color adem谩s de blanco y rojo, o le faltara alguno de estos colores, la proposici贸n ser铆a falsa.</p>
+                    </div>
+                    <div class="example-card">
+                        <h4 class="example-title">Ejemplo 2: Condicional en programaci贸n</h4>
+                        <p>En programaci贸n, usamos constantemente la condicional: "Si el usuario est谩 autenticado, entonces mostrar panel de control". Esta estructura "si... entonces..." es exactamente la condicional l贸gica. Solo cuando el antecedente (usuario autenticado) es verdadero, se ejecuta el consecuente (mostrar panel). Si el antecedente es falso, no se ejecuta el consecuente, pero la proposici贸n condicional en s铆 puede ser verdadera (no se viola la condici贸n).</p>
+                    </div>
+                </div>
+
+                <div class="visuals-section">
+                    <h3 class="section-title">Recursos Visuales</h3>
+                    <div class="visual-container">
+                        <h4>Conectivos L贸gicos y sus Equivalencias</h4>
+                        <table>
+                            <tr>
+                                <th>Conectivo</th>
+                                <th>S铆mbolo</th>
+                                <th>Se lee</th>
+                                <th>Equivalencias en lenguaje natural</th>
+                            </tr>
+                            <tr>
+                                <td>Conjunci贸n</td>
+                                <td>鈭?/td>
+                                <td>p y q</td>
+                                <td>pero, sin embargo, adem谩s, no obstante, aunque, a la vez</td>
+                            </tr>
+                            <tr>
+                                <td>Disyunci贸n (inclusiva)</td>
+                                <td>鈭?/td>
+                                <td>p o q</td>
+                                <td>o (en sentido inclusivo)</td>
+                            </tr>
+                            <tr>
+                                <td>Condicional</td>
+                                <td>鈫?/td>
+                                <td>si p, entonces q</td>
+                                <td>porque, puesto que, ya que, siempre que, cuando, si, cada vez que, dado que</td>
+                            </tr>
+                            <tr>
+                                <td>Bicondicional</td>
+                                <td>鈫?/td>
+                                <td>p si y solo si q</td>
+                                <td>si y s贸lo si, cuando y s贸lo cuando</td>
+                            </tr>
+                            <tr>
+                                <td>Negaci贸n</td>
+                                <td>~</td>
+                                <td>no p</td>
+                                <td>no, no es el caso que, es falso que</td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="test-section">
+                    <h3 class="section-title">Test de Autoevaluaci贸n</h3>
+                    <div class="test-question">
+                        <h4>1. En la proposici贸n "Manuel es juez pero honesto", 驴qu茅 conectivo l贸gico representa "pero"?</h4>
+                        <div class="options">
+                            <div class="option" data-correct="true">a) Conjunci贸n (鈭?</div>
+                            <div class="option" data-correct="false">b) Disyunci贸n (鈭?</div>
+                            <div class="option" data-correct="false">c) Condicional (鈫?</div>
+                            <div class="option" data-correct="false">d) Negaci贸n (~)</div>
+                        </div>
+                        <div class="feedback"></div>
+                    </div>
+
+                    <div class="test-question">
+                        <h4>2. 驴Cu谩l es el s铆mbolo para la condicional "si... entonces..."?</h4>
+                        <div class="options">
+                            <div class="option" data-correct="false">a) 鈭?/div>
+                            <div class="option" data-correct="false">b) 鈭?/div>
+                            <div class="option" data-correct="true">c) 鈫?/div>
+                            <div class="option" data-correct="false">d) 鈫?/div>
+                        </div>
+                        <div class="feedback"></div>
+                    </div>
+
+                    <div class="test-question">
+                        <h4>3. En la frase "Las computadoras son caras, sin embargo son muy 煤tiles", 驴qu茅 conectivo l贸gico se est谩 utilizando?</h4>
+                        <div class="options">
+                            <div class="option" data-correct="true">a) Conjunci贸n (鈭?</div>
+                            <div class="option" data-correct="false">b) Disyunci贸n (鈭?</div>
+                            <div class="option" data-correct="false">c) Condicional (鈫?</div>
+                            <div class="option" data-correct="false">d) Bicondicional (鈫?</div>
+                        </div>
+                        <div class="feedback"></div>
+                    </div>
+
+                    <div class="test-controls">
+                        <button class="btn btn-secondary" id="reset-test3">Reiniciar Test</button>
+                        <button class="btn btn-primary" id="submit-test3">Enviar Respuestas</button>
+                    </div>
+                    <div class="test-score" id="score3">Tu puntuaci贸n aparecer谩 aqu铆</div>
+                </div>
+            </div>
+
+            <!-- Module 4 -->
+            <div class="module-container" id="module4">
+                <div class="module-header">
+                    <h2 class="module-title">M贸dulo 4: Tablas de Verdad</h2>
+                </div>
+                <div class="module-summary">
+                    <p>La verdad o falsedad de una proposici贸n se denomina su validez (o valor de verdad). Las tablas de verdad representan la validez de las operaciones l贸gicas b谩sicas: conjunci贸n, disyunci贸n, condicional, bicondicional y negaci贸n.</p>
+                    <p>Dadas dos o m谩s proposiciones simples con valores de verdad conocidos, el valor de verdad de una proposici贸n compuesta depende de la verdad de cada una de las proposiciones componentes y se determina mediante tablas de verdad.</p>
+                    <p>Para n proposiciones, existen 2^n combinaciones posibles de valores de verdad. Por ejemplo, para una proposici贸n hay 2 combinaciones, para dos proposiciones hay 4 combinaciones, para tres proposiciones hay 8 combinaciones, etc.</p>
+                </div>
+
+                <div class="examples-section">
+                    <h3 class="section-title">Ejemplos Pr谩cticos</h3>
+                    <div class="example-card">
+                        <h4 class="example-title">Ejemplo 1: Toma de decisiones con tablas de verdad</h4>
+                        <p>Imagina un sistema de seguridad que activa una alarma si se cumplen dos condiciones: "Hay movimiento (p)" y "Es de noche (q)". La tabla de verdad para p 鈭?q nos muestra que la alarma solo se activar谩 (V) cuando ambas condiciones sean verdaderas. En todos los dem谩s casos (solo movimiento de d铆a, solo noche sin movimiento, ni movimiento ni noche), la alarma no se activar谩 (F).</p>
+                    </div>
+                    <div class="example-card">
+                        <h4 class="example-title">Ejemplo 2: Sistema de acceso con condiciones</h4>
+                        <p>Un sistema de acceso a un edificio podr铆a tener la regla: "Si tienes tarjeta de acceso (p) O eres empleado de mantenimiento (q), entonces puedes entrar". La tabla de verdad para p 鈭?q 鈫?r (donde r es "puedes entrar") nos ayuda a entender que si al menos una de las condiciones (p o q) es verdadera, entonces r ser谩 verdadero (puedes entrar). Solo si ambas condiciones son falsas, no podr谩s entrar.</p>
+                    </div>
+                </div>
+
+                <div class="visuals-section">
+                    <h3 class="section-title">Recursos Visuales</h3>
+                    <div class="visual-container">
+                        <h4>Tablas de Verdad B谩sicas</h4>
+                        <table>
+                            <tr>
+                                <th>p</th>
+                                <th>q</th>
+                                <th>p 鈭?q</th>
+                                <th>p 鈭?q</th>
+                                <th>p 鈫?q</th>
+                                <th>p 鈫?q</th>
+                                <th>~p</th>
+                            </tr>
+                            <tr>
+                                <td>V</td>
+                                <td>V</td>
+                                <td>V</td>
+                                <td>V</td>
+                                <td>V</td>
+                                <td>V</td>
+                                <td>F</td>
+                            </tr>
+                            <tr>
+                                <td>V</td>
+                                <td>F</td>
+                                <td>F</td>
+                                <td>V</td>
+                                <td>F</td>
+                                <td>F</td>
+                                <td>F</td>
+                            </tr>
+                            <tr>
+                                <td>F</td>
+                                <td>V</td>
+                                <td>F</td>
+                                <td>V</td>
+                                <td>V</td>
+                                <td>F</td>
+                                <td>V</td>
+                            </tr>
+                            <tr>
+                                <td>F</td>
+                                <td>F</td>
+                                <td>F</td>
+                                <td>F</td>
+                                <td>V</td>
+                                <td>V</td>
+                                <td>V</td>
+                            </tr>
+                        </table>
+                        <p><strong>Leyendas:</strong><br>
+                        鈭?(Conjunci贸n): Verdadera solo cuando ambas son verdaderas.<br>
+                        鈭?(Disyunci贸n): Falsa solo cuando ambas son falsas.<br>
+                        鈫?(Condicional): Falsa solo cuando el antecedente es verdadero y el consecuente es falso.<br>
+                        鈫?(Bicondicional): Verdadera cuando ambas tienen el mismo valor de verdad.<br>
+                        ~ (Negaci贸n): Invierte el valor de verdad.</p>
+                    </div>
+                </div>
+
+                <div class="test-section">
+                    <h3 class="section-title">Test de Autoevaluaci贸n</h3>
+                    <div class="test-question">
+                        <h4>1. 驴Cu谩l es el resultado de p 鈭?q cuando p es verdadero y q es falso?</h4>
+                        <div class="options">
+                            <div class="option" data-correct="false">a) Verdadero</div>
+                            <div class="option" data-correct="true">b) Falso</div>
+                            <div class="option" data-correct="false">c) Indeterminado</div>
+                            <div class="option" data-correct="false">d) Depende del contexto</div>
+                        </div>
+                        <div class="feedback"></div>
+                    </div>
+
+                    <div class="test-question">
+                        <h4>2. 驴Cu谩ntas combinaciones de valores de verdad existen para 3 proposiciones diferentes?</h4>
+                        <div class="options">
+                            <div class="option" data-correct="false">a) 3</div>
+                            <div class="option" data-correct="false">b) 6</div>
+                            <div class="option" data-correct="true">c) 8</div>
+                            <div class="option" data-correct="false">d) 9</div>
+                        </div>
+                        <div class="feedback"></div>
+                    </div>
+
+                    <div class="test-question">
+                        <h4>3. 驴En qu茅 caso la condicional p 鈫?q es falsa?</h4>
+                        <div class="options">
+                            <div class="option" data-correct="false">a) Cuando p es verdadero y q es verdadero</div>
+                            <div class="option" data-correct="true">b) Cuando p es verdadero y q es falso</div>
+                            <div class="option" data-correct="false">c) Cuando p es falso y q es verdadero</div>
+                            <div class="option" data-correct="false">d) Cuando p es falso y q es falso</div>
+                        </div>
+                        <div class="feedback"></div>
+                    </div>
+
+                    <div class="test-controls">
+                        <button class="btn btn-secondary" id="reset-test4">Reiniciar Test</button>
+                        <button class="btn btn-primary" id="submit-test4">Enviar Respuestas</button>
+                    </div>
+                    <div class="test-score" id="score4">Tu puntuaci贸n aparecer谩 aqu铆</div>
+                </div>
+            </div>
+
+            <!-- Module 5 -->
+            <div class="module-container" id="module5">
+                <div class="module-header">
+                    <h2 class="module-title">M贸dulo 5: Inferencia L贸gica</h2>
+                </div>
+                <div class="module-summary">
+                    <p>La inferencia es el proceso de pasar de un conjunto de premisas a una conclusi贸n. En l贸gica, esto se representa como una condicional de la forma: (p鈧?鈭?p鈧?鈭?... 鈭?p鈧? 鈫?q, donde p鈧? p鈧? ..., p鈧?son las premisas y q es la conclusi贸n.</p>
+                    <p>Si esta condicional es una tautolog铆a (siempre verdadera), entonces tenemos una inferencia v谩lida (argumento v谩lido). Si es falsa, tenemos una falacia.</p>
+                    <p>Existen m茅todos para demostrar la validez de una inferencia, como el m茅todo directo (utilizando todas las premisas paso a paso hasta verificar la conclusi贸n) y el m茅todo por reducci贸n al absurdo (negar la conclusi贸n y demostrar que esto lleva a una contradicci贸n con las premisas).</p>
+                    <p>Tambi茅n existen leyes l贸gicas importantes como Modus Ponens, Modus Tollens, Silogismo Hipot茅tico, entre otras, que son formas v谩lidas de razonamiento.</p>
+                </div>
+
+                <div class="examples-section">
+                    <h3 class="section-title">Ejemplos Pr谩cticos</h3>
+                    <div class="example-card">
+                        <h4 class="example-title">Ejemplo 1: Modus Ponens en la vida diaria</h4>
+                        <p>Premisa 1: Si estudias (p), entonces aprobar谩s el examen (q).<br>
+                        Premisa 2: Estudias (p).<br>
+                        Conclusi贸n: Por lo tanto, aprobar谩s el examen (q).<br>
+                        Este es un ejemplo cl谩sico de Modus Ponens, una forma v谩lida de inferencia. Si ambas premisas son verdaderas, la conclusi贸n necesariamente es verdadera.</p>
+                    </div>
+                    <div class="example-card">
+                        <h4 class="example-title">Ejemplo 2: Reducci贸n al absurdo en matem谩ticas</h4>
+                        <p>Para demostrar que 鈭? no es racional, suponemos lo contrario (que 鈭? es racional). Esto significa que 鈭? = m/n donde m y n son enteros sin factores comunes. Siguiendo esta suposici贸n, llegamos a una contradicci贸n (que m y n tienen un factor com煤n, el 2). Como nuestra suposici贸n inicial lleva a una contradicci贸n, concluimos que 鈭? no es racional. Este es el m茅todo de reducci贸n al absurdo.</p>
+                    </div>
+                </div>
+
+                <div class="visuals-section">
+                    <h3 class="section-title">Recursos Visuales</h3>
+                    <div class="visual-container">
+                        <h4>Principales Leyes de Inferencia</h4>
+                        <table>
+                            <tr>
+                                <th>Ley</th>
+                                <th>Forma</th>
+                                <th>Descripci贸n</th>
+                                <th>Ejemplo</th>
+                            </tr>
+                            <tr>
+                                <td>Modus Ponens</td>
+                                <td>[(p 鈫?q) 鈭?p] 鈫?q</td>
+                                <td>Si p implica q, y p es verdadero, entonces q es verdadero</td>
+                                <td>Si llueve, la calle est谩 mojada. Llueve. Por lo tanto, la calle est谩 mojada.</td>
+                            </tr>
+                            <tr>
+                                <td>Modus Tollens</td>
+                                <td>[(p 鈫?q) 鈭?~q] 鈫?~p</td>
+                                <td>Si p implica q, y q es falso, entonces p es falso</td>
+                                <td>Si llueve, la calle est谩 mojada. La calle no est谩 mojada. Por lo tanto, no llovi贸.</td>
+                            </tr>
+                            <tr>
+                                <td>Silogismo Hipot茅tico</td>
+                                <td>[(p 鈫?q) 鈭?(q 鈫?r)] 鈫?(p 鈫?r)</td>
+                                <td>Si p implica q y q implica r, entonces p implica r</td>
+                                <td>Si estudio, apruebo. Si apruebo, me grad煤o. Por lo tanto, si estudio, me grad煤o.</td>
+                            </tr>
+                            <tr>
+                                <td>Reducci贸n al Absurdo</td>
+                                <td>[p 鈫?(q 鈭?~q)] 鈫?~p</td>
+                                <td>Si asumir p lleva a una contradicci贸n, entonces p es falso</td>
+                                <td>Supongamos que hay un n煤mero primo m谩s grande. Esto lleva a contradicci贸n. Por lo tanto, no hay un n煤mero primo m谩s grande.</td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="test-section">
+                    <h3 class="section-title">Test de Autoevaluaci贸n</h3>
+                    <div class="test-question">
+                        <h4>1. 驴Qu茅 es una inferencia v谩lida?</h4>
+                        <div class="options">
+                            <div class="option" data-correct="false">a) Cuando las premisas son verdaderas</div>
+                            <div class="option" data-correct="false">b) Cuando la conclusi贸n es verdadera</div>
+                            <div class="option" data-correct="true">c) Cuando la condicional (premisas 鈫?conclusi贸n) es una tautolog铆a</div>
+                            <div class="option" data-correct="false">d) Cuando el argumento parece l贸gico</div>
+                        </div>
+                        <div class="feedback"></div>
+                    </div>
+
+                    <div class="test-question">
+                        <h4>2. En Modus Tollens, si tenemos "Si p entonces q" y "no q", 驴qu茅 podemos concluir?</h4>
+                        <div class="options">
+                            <div class="option" data-correct="false">a) p</div>
+                            <div class="option" data-correct="true">b) no p</div>
+                            <div class="option" data-correct="false">c) q</div>
+                            <div class="option" data-correct="false">d) no q</div>
+                        </div>
+                        <div class="feedback"></div>
+                    </div>
+
+                    <div class="test-question">
+                        <h4>3. 驴Qu茅 m茅todo de demostraci贸n consiste en negar la conclusi贸n y llegar a una contradicci贸n?</h4>
+                        <div class="options">
+                            <div class="option" data-correct="false">a) M茅todo directo</div>
+                            <div class="option" data-correct="true">b) Reducci贸n al absurdo</div>
+                            <div class="option" data-correct="false">c) Modus Ponens</div>
+                            <div class="option" data-correct="false">d) Silogismo hipot茅tico</div>
+                        </div>
+                        <div class="feedback"></div>
+                    </div>
+
+                    <div class="test-controls">
+                        <button class="btn btn-secondary" id="reset-test5">Reiniciar Test</button>
+                        <button class="btn btn-primary" id="submit-test5">Enviar Respuestas</button>
+                    </div>
+                    <div class="test-score" id="score5">Tu puntuaci贸n aparecer谩 aqu铆</div>
+                </div>
+            </div>
+
+            <!-- Games Section -->
+            <div class="module-container" id="games">
+                <div class="module-header">
+                    <h2 class="module-title">Juegos Interactivos</h2>
+                </div>
+                <div class="module-summary">
+                    <p>隆Pon a prueba tus conocimientos de l贸gica matem谩tica con estos juegos interactivos! Cada juego est谩 dise帽ado para reforzar conceptos clave de manera divertida y desafiante.</p>
+                </div>
+
+                <div class="games-section">
+                    <h3 class="section-title">Juego 1: Empareja los Conceptos</h3>
+                    <div class="game-instructions">
+                        <p>Arrastra cada t茅rmino de la izquierda y su茅ltalo en su definici贸n correspondiente en la derecha.</p>
+                    </div>
+                    <div class="game-container">
+                        <div class="match-game">
+                            <div class="match-column">
+                                <div class="match-item" draggable="true" data-term="proposicion">Proposici贸n</div>
+                                <div class="match-item" draggable="true" data-term="conjuncion">Conjunci贸n</div>
+                                <div class="match-item" draggable="true" data-term="condicional">Condicional</div>
+                                <div class="match-item" draggable="true" data-term="inferencia">Inferencia</div>
+                                <div class="match-item" draggable="true" data-term="tautologia">Tautolog铆a</div>
+                            </div>
+                            <div class="match-column">
+                                <div class="drop-zone" data-definition="proposicion">Enunciado que puede ser verdadero o falso, pero no ambos a la vez</div>
+                                <div class="drop-zone" data-definition="conjuncion">Conectivo l贸gico que es verdadero solo cuando ambas proposiciones son verdaderas</div>
+                                <div class="drop-zone" data-definition="condicional">Conectivo l贸gico "si... entonces..." que es falso solo cuando el antecedente es verdadero y el consecuente es falso</div>
+                                <div class="drop-zone" data-definition="inferencia">Proceso de pasar de un conjunto de premisas a una conclusi贸n</div>
+                                <div class="drop-zone" data-definition="tautologia">Proposici贸n compuesta que es siempre verdadera, independientemente de los valores de verdad de sus componentes</div>
+                            </div>
+                        </div>
+                        <div class="test-controls" style="margin-top: 20px;">
+                            <button class="btn btn-secondary" id="reset-match">Reiniciar Juego</button>
+                            <button class="btn btn-primary" id="check-match">Verificar Respuestas</button>
+                        </div>
+                        <div class="test-score" id="match-score">Tu puntuaci贸n aparecer谩 aqu铆</div>
+                    </div>
+                </div>
+
+                <div class="games-section">
+                    <h3 class="section-title">Juego 2: Completar las Tablas de Verdad</h3>
+                    <div class="game-instructions">
+                        <p>Completa la siguiente tabla de verdad para la expresi贸n (p 鈭?q) 鈫?r. Selecciona el valor correcto para cada celda.</p>
+                    </div>
+                    <div class="game-container">
+                        <div class="truth-table">
+                            <table>
+                                <tr>
+                                    <th>p</th>
+                                    <th>q</th>
+                                    <th>r</th>
+                                    <th>p 鈭?q</th>
+                                    <th>(p 鈭?q) 鈫?r</th>
+                                </tr>
+                                <tr>
+                                    <td>V</td>
+                                    <td>V</td>
+                                    <td>V</td>
+                                    <td><select class="truth-value" data-row="1" data-col="4"><option value="">Selecciona</option><option value="V">V</option><option value="F">F</option></select></td>
+                                    <td><select class="truth-value" data-row="1" data-col="5"><option value="">Selecciona</option><option value="V">V</option><option value="F">F</option></select></td>
+                                </tr>
+                                <tr>
+                                    <td>V</td>
+                                    <td>V</td>
+                                    <td>F</td>
+                                    <td><select class="truth-value" data-row="2" data-col="4"><option value="">Selecciona</option><option value="V">V</option><option value="F">F</option></select></td>
+                                    <td><select class="truth-value" data-row="2" data-col="5"><option value="">Selecciona</option><option value="V">V</option><option value="F">F</option></select></td>
+                                </tr>
+                                <tr>
+                                    <td>V</td>
+                                    <td>F</td>
+                                    <td>V</td>
+                                    <td><select class="truth-value" data-row="3" data-col="4"><option value="">Selecciona</option><option value="V">V</option><option value="F">F</option></select></td>
+                                    <td><select class="truth-value" data-row="3" data-col="5"><option value="">Selecciona</option><option value="V">V</option><option value="F">F</option></select></td>
+                                </tr>
+                                <tr>
+                                    <td>V</td>
+                                    <td>F</td>
+                                    <td>F</td>
+                                    <td><select class="truth-value" data-row="4" data-col="4"><option value="">Selecciona</option><option value="V">V</option><option value="F">F</option></select></td>
+                                    <td><select class="truth-value" data-row="4" data-col="5"><option value="">Selecciona</option><option value="V">V</option><option value="F">F</option></select></td>
+                                </tr>
+                                <tr>
+                                    <td>F</td>
+                                    <td>V</td>
+                                    <td>V</td>
+                                    <td><select class="truth-value" data-row="5" data-col="4"><option value="">Selecciona</option><option value="V">V</option><option value="F">F</option></select></td>
+                                    <td><select class="truth-value" data-row="5" data-col="5"><option value="">Selecciona</option><option value="V">V</option><option value="F">F</option></select></td>
+                                </tr>
+                                <tr>
+                                    <td>F</td>
+                                    <td>V</td>
+                                    <td>F</td>
+                                    <td><select class="truth-value" data-row="6" data-col="4"><option value="">Selecciona</option><option value="V">V</option><option value="F">F</option></select></td>
+                                    <td><select class="truth-value" data-row="6" data-col="5"><option value="">Selecciona</option><option value="V">V</option><option value="F">F</option></select></td>
+                                </tr>
+                                <tr>
+                                    <td>F</td>
+                                    <td>F</td>
+                                    <td>V</td>
+                                    <td><select class="truth-value" data-row="7" data-col="4"><option value="">Selecciona</option><option value="V">V</option><option value="F">F</option></select></td>
+                                    <td><select class="truth-value" data-row="7" data-col="5"><option value="">Selecciona</option><option value="V">V</option><option value="F">F</option></select></td>
+                                </tr>
+                                <tr>
+                                    <td>F</td>
+                                    <td>F</td>
+                                    <td>F</td>
+                                    <td><select class="truth-value" data-row="8" data-col="4"><option value="">Selecciona</option><option value="V">V</option><option value="F">F</option></select></td>
+                                    <td><select class="truth-value" data-row="8" data-col="5"><option value="">Selecciona</option><option value="V">V</option><option value="F">F</option></select></td>
+                                </tr>
+                            </table>
+                        </div>
+                        <div class="test-controls" style="margin-top: 20px;">
+                            <button class="btn btn-secondary" id="reset-table">Reiniciar Tabla</button>
+                            <button class="btn btn-primary" id="check-table">Verificar Respuestas</button>
+                        </div>
+                        <div class="test-score" id="table-score">Tu puntuaci贸n aparecer谩 aqu铆</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Timeline Section -->
+            <div class="module-container" id="timeline">
+                <div class="module-header">
+                    <h2 class="module-title">L铆nea de Tiempo: Evoluci贸n de la L贸gica Matem谩tica</h2>
+                </div>
+                <div class="module-summary">
+                    <p>Explora la fascinante historia de la l贸gica matem谩tica, desde sus or铆genes en la antigua Grecia hasta los desarrollos contempor谩neos que han transformado la inform谩tica y la inteligencia artificial.</p>
+                </div>
+
+                <div class="timeline-container">
+                    <div class="timeline">
+                        <div class="timeline-item left">
+                            <div class="timeline-content">
+                                <h3>Arist贸teles (384-322 a.C.)</h3>
+                                <div class="date">Siglo IV a.C.</div>
+                                <p>El fil贸sofo griego Arist贸teles estableci贸 los fundamentos de la l贸gica formal con su obra "Organon". Desarroll贸 el silogismo como forma de razonamiento deductivo y sent贸 las bases para el estudio sistem谩tico de la l贸gica.</p>
+                            </div>
+                        </div>
+                        <div class="timeline-item right">
+                            <div class="timeline-content">
+                                <h3>Gottfried Leibniz (1646-1716)</h3>
+                                <div class="date">Siglo XVII</div>
+                                <p>El matem谩tico y fil贸sofo alem谩n so帽贸 con un "c谩lculo del razonamiento" que permitiera resolver disputas filos贸ficas mediante c谩lculos matem谩ticos. Fue pionero en el desarrollo de una l贸gica simb贸lica y anticip贸 muchos conceptos de la l贸gica moderna.</p>
+                            </div>
+                        </div>
+                        <div class="timeline-item left">
+                            <div class="timeline-content">
+                                <h3>George Boole (1815-1864)</h3>
+                                <div class="date">Siglo XIX</div>
+                                <p>El matem谩tico ingl茅s public贸 "Las leyes del pensamiento" en 1854, estableciendo lo que hoy conocemos como 谩lgebra booleana. Su trabajo proporcion贸 la base matem谩tica para la l贸gica simb贸lica y m谩s tarde para el dise帽o de circuitos digitales.</p>
+                            </div>
+                        </div>
+                        <div class="timeline-item right">
+                            <div class="timeline-content">
+                                <h3>Gottlob Frege (1848-1925)</h3>
+                                <div class="date">Finales del Siglo XIX</div>
+                                <p>El l贸gico y fil贸sofo alem谩n desarroll贸 la primera l贸gica de predicados completa en su obra "Conceptograf铆a" (1879). Su trabajo fue fundamental para la fundaci贸n de la matem谩tica moderna y la filosof铆a anal铆tica.</p>
+                            </div>
+                        </div>
+                        <div class="timeline-item left">
+                            <div class="timeline-content">
+                                <h3>Bertrand Russell y Alfred North Whitehead (1910-1913)</h3>
+                                <div class="date">Principios del Siglo XX</div>
+                                <p>Publicaron "Principia Mathematica", una obra monumental que intent贸 derivar todas las matem谩ticas de la l贸gica. Aunque su programa fundamental fue posteriormente desafiado por G枚del, su trabajo influy贸 profundamente en la l贸gica matem谩tica moderna.</p>
+                            </div>
+                        </div>
+                        <div class="timeline-item right">
+                            <div class="timeline-content">
+                                <h3>Kurt G枚del (1931)</h3>
+                                <div class="date">1931</div>
+                                <p>El l贸gico austriaco public贸 sus teoremas de incompletitud, que demostraron que en cualquier sistema formal lo suficientemente potente, existen proposiciones verdaderas que no pueden ser probadas dentro del sistema. Esto revolucion贸 la l贸gica matem谩tica y la filosof铆a de las matem谩ticas.</p>
+                            </div>
+                        </div>
+                        <div class="timeline-item left">
+                            <div class="timeline-content">
+                                <h3>Alan Turing (1936)</h3>
+                                <div class="date">1936</div>
+                                <p>El matem谩tico brit谩nico introdujo el concepto de la "m谩quina de Turing" en su art铆culo "Sobre n煤meros computables". Este trabajo sent贸 las bases te贸ricas para la inform谩tica moderna y estableci贸 l铆mites fundamentales a lo que puede ser computado.</p>
+                            </div>
+                        </div>
+                        <div class="timeline-item right">
+                            <div class="timeline-content">
+                                <h3>Era Moderna (Siglo XXI)</h3>
+                                <div class="date">Actualidad</div>
+                                <p>La l贸gica matem谩tica es fundamental en la inform谩tica, la inteligencia artificial, la verificaci贸n de software, la criptograf铆a y muchos otros campos. Los sistemas de prueba asistida por computadora, la l贸gica difusa y la l贸gica modal son 谩reas activas de investigaci贸n que contin煤an expandiendo las fronteras de la l贸gica.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Glossary Section -->
+            <div class="module-container" id="glossary">
+                <div class="module-header">
+                    <h2 class="module-title">Glosario Din谩mico</h2>
+                </div>
+                <div class="module-summary">
+                    <p>Haz clic en cualquier t茅rmino para ver su definici贸n detallada. Este glosario cubre los conceptos fundamentales de la l贸gica matem谩tica que has aprendido en este curso.</p>
+                </div>
+
+                <div class="glossary-container">
+                    <div class="glossary-term">
+                        <h4>Proposici贸n</h4>
+                        <div class="glossary-definition">
+                            <p>Enunciado que tiene la cualidad de ser verdadero (V) o falso (F), pero nunca puede ser ambas cosas a la vez. Es el elemento fundamental de la l贸gica matem谩tica.</p>
+                            <p><strong>Ejemplo:</strong> "2 + 2 = 4" es una proposici贸n verdadera, mientras que "2 + 2 = 5" es una proposici贸n falsa.</p>
+                        </div>
+                    </div>
+                    <div class="glossary-term">
+                        <h4>Enunciado Abierto</h4>
+                        <div class="glossary-definition">
+                            <p>Expresi贸n que contiene variables y que no tiene la propiedad de ser verdadero o falso hasta que se asignan valores espec铆ficos a las variables.</p>
+                            <p><strong>Ejemplo:</strong> "x < 5" es un enunciado abierto. Cuando x = 3, se convierte en la proposici贸n verdadera "3 < 5". Cuando x = 7, se convierte en la proposici贸n falsa "7 < 5".</p>
+                        </div>
+                    </div>
+                    <div class="glossary-term">
+                        <h4>Conjunci贸n (鈭?</h4>
+                        <div class="glossary-definition">
+                            <p>Conectivo l贸gico que une dos proposiciones y es verdadero solo cuando ambas proposiciones son verdaderas. Se representa con el s铆mbolo 鈭?y se lee "y".</p>
+                            <p><strong>Ejemplo:</strong> "Est谩 lloviendo 鈭?hace fr铆o" es verdadero solo si ambas condiciones se cumplen simult谩neamente.</p>
+                        </div>
+                    </div>
+                    <div class="glossary-term">
+                        <h4>Disyunci贸n (鈭?</h4>
+                        <div class="glossary-definition">
+                            <p>Conectivo l贸gico que une dos proposiciones y es falso solo cuando ambas proposiciones son falsas. Se representa con el s铆mbolo 鈭?y se lee "o" (en sentido inclusivo).</p>
+                            <p><strong>Ejemplo:</strong> "Estoy en casa 鈭?estoy en el trabajo" es verdadero si estoy en cualquiera de los dos lugares, o en ambos.</p>
+                        </div>
+                    </div>
+                    <div class="glossary-term">
+                        <h4>Condicional (鈫?</h4>
+                        <div class="glossary-definition">
+                            <p>Conectivo l贸gico que se lee "si... entonces...". Es falso solo cuando el antecedente es verdadero y el consecuente es falso. Se representa con el s铆mbolo 鈫?</p>
+                            <p><strong>Ejemplo:</strong> "Si estudias 鈫?aprobar谩s el examen". Esta proposici贸n es falsa solo si estudias (antecedente verdadero) pero no apruebas (consecuente falso).</p>
+                        </div>
+                    </div>
+                    <div class="glossary-term">
+                        <h4>Bicondicional (鈫?</h4>
+                        <div class="glossary-definition">
+                            <p>Conectivo l贸gico que se lee "si y solo si". Es verdadero cuando ambas proposiciones tienen el mismo valor de verdad (ambas verdaderas o ambas falsas). Se representa con el s铆mbolo 鈫?</p>
+                            <p><strong>Ejemplo:</strong> "Un n煤mero es par 鈫?es divisible por 2". Esta proposici贸n es verdadera porque ambas condiciones siempre tienen el mismo valor de verdad.</p>
+                        </div>
+                    </div>
+                    <div class="glossary-term">
+                        <h4>Tabla de Verdad</h4>
+                        <div class="glossary-definition">
+                            <p>Representaci贸n tabular que muestra el valor de verdad de una proposici贸n compuesta para todas las combinaciones posibles de valores de verdad de sus componentes.</p>
+                            <p><strong>Ejemplo:</strong> La tabla de verdad para p 鈭?q tiene 4 filas (para 2 proposiciones) y muestra que el resultado es V solo en la primera fila (cuando p y q son ambas V).</p>
+                        </div>
+                    </div>
+                    <div class="glossary-term">
+                        <h4>Tautolog铆a</h4>
+                        <div class="glossary-definition">
+                            <p>Proposici贸n compuesta que es siempre verdadera, independientemente de los valores de verdad de las proposiciones componentes.</p>
+                            <p><strong>Ejemplo:</strong> p 鈭?~p (ley del tercio excluido) es una tautolog铆a porque siempre es verdadera, ya sea que p sea verdadera o falsa.</p>
+                        </div>
+                    </div>
+                    <div class="glossary-term">
+                        <h4>Contradicci贸n</h4>
+                        <div class="glossary-definition">
+                            <p>Proposici贸n compuesta que es siempre falsa, independientemente de los valores de verdad de las proposiciones componentes.</p>
+                            <p><strong>Ejemplo:</strong> p 鈭?~p es una contradicci贸n porque siempre es falsa, ya sea que p sea verdadera o falsa.</p>
+                        </div>
+                    </div>
+                    <div class="glossary-term">
+                        <h4>Inferencia L贸gica</h4>
+                        <div class="glossary-definition">
+                            <p>Proceso de pasar de un conjunto de premisas a una conclusi贸n. Una inferencia es v谩lida si la condicional formada por la conjunci贸n de las premisas como antecedente y la conclusi贸n como consecuente es una tautolog铆a.</p>
+                            <p><strong>Ejemplo:</strong> Modus Ponens: Si p 鈫?q y p, entonces q. Esta es una forma v谩lida de inferencia.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Simulator Section -->
+            <div class="module-container" id="simulator">
+                <div class="module-header">
+                    <h2 class="module-title">Simulador L贸gico</h2>
+                </div>
+                <div class="module-summary">
+                    <p>Experimenta con diferentes combinaciones de proposiciones y conectivos l贸gicos. Este simulador te permite construir expresiones l贸gicas y ver inmediatamente su tabla de verdad.</p>
+                </div>
+
+                <div class="simulator-container">
+                    <h3 class="section-title">Construye tu Expresi贸n L贸gica</h3>
+                    <div class="simulator-controls">
+                        <div class="simulator-input">
+                            <label for="prop1">Proposici贸n p:</label>
+                            <select id="prop1">
+                                <option value="V">Verdadero (V)</option>
+                                <option value="F" selected>Falso (F)</option>
+                            </select>
+                        </div>
+                        <div class="simulator-input">
+                            <label for="prop2">Proposici贸n q:</label>
+                            <select id="prop2">
+                                <option value="V">Verdadero (V)</option>
+                                <option value="F" selected>Falso (F)</option>
+                            </select>
+                        </div>
+                        <div class="simulator-input">
+                            <label for="prop3">Proposici贸n r:</label>
+                            <select id="prop3">
+                                <option value="V">Verdadero (V)</option>
+                                <option value="F" selected>Falso (F)</option>
+                            </select>
+                        </div>
+                        <div class="simulator-input">
+                            <label for="operation1">Operaci贸n 1:</label>
+                            <select id="operation1">
+                                <option value="AND">Conjunci贸n (p 鈭?q)</option>
+                                <option value="OR">Disyunci贸n (p 鈭?q)</option>
+                                <option value="IMPLIES">Condicional (p 鈫?q)</option>
+                                <option value="IFF">Bicondicional (p 鈫?q)</option>
+                                <option value="NOTP">Negaci贸n (~p)</option>
+                                <option value="NOTQ">Negaci贸n (~q)</option>
+                            </select>
+                        </div>
+                        <div class="simulator-input">
+                            <label for="operation2">Operaci贸n 2 (opcional):</label>
+                            <select id="operation2">
+                                <option value="NONE">Ninguna</option>
+                                <option value="AND">Conjunci贸n (AND)</option>
+                                <option value="OR">Disyunci贸n (OR)</option>
+                                <option value="IMPLIES">Condicional (鈫?</option>
+                                <option value="IFF">Bicondicional (鈫?</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <button class="btn btn-primary" id="generate-table">Generar Tabla de Verdad</button>
+
+                    <div class="truth-table" id="simulator-result">
+                        <h4>Tabla de Verdad</h4>
+                        <p>Selecciona las proposiciones y operaciones, luego haz clic en "Generar Tabla de Verdad".</p>
+                    </div>
+                </div>
+
+                <div class="simulator-container">
+                    <h3 class="section-title">Evaluador de Expresiones L贸gicas</h3>
+                    <div class="simulator-controls">
+                        <div class="simulator-input">
+                            <label for="expression">Ingresa una expresi贸n l贸gica:</label>
+                            <input type="text" id="expression" placeholder="(p 鈭?q) 鈫?r" value="(p 鈭?q) 鈫?r">
+                        </div>
+                    </div>
+                    <button class="btn btn-primary" id="evaluate-expression">Evaluar Expresi贸n</button>
+                    <div id="expression-result" style="margin-top: 20px; padding: 15px; background-color: #f8f9fa; border-radius: 8px; display: none;">
+                        <h4>Resultado:</h4>
+                        <p id="result-text"></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="achievement-notification" id="achievement-notification">
+        隆Logro desbloqueado!
+    </div>
+
+    <script>
+        // State management
+        const state = {
+            currentModule: 1,
+            completedModules: new Set(),
+            scores: {
+                module1: 0,
+                module2: 0,
+                module3: 0,
+                module4: 0,
+                module5: 0,
+                matchGame: 0,
+                tableGame: 0
+            },
+            badges: {
+                badge1: false,
+                badge2: false,
+                badge3: false,
+                badge4: false,
+                badge5: false,
+                badge6: false
+            },
+            totalScore: 0,
+            maxScore: 0
+        };
+
+        // DOM Elements
+        const navLinks = document.querySelectorAll('.nav-link');
+        const modules = document.querySelectorAll('.module-container');
+        const progressFill = document.getElementById('progress-fill');
+        const progressPercent = document.getElementById('progress-percent');
+        const badges = document.querySelectorAll('.badge');
+        const achievementNotification = document.getElementById('achievement-notification');
+
+        // Initialize the application
+        function init() {
+            // Show first module by default
+            showModule(1);
+            
+            // Add event listeners to navigation
+            navLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const module = this.getAttribute('data-module');
+                    const section = this.getAttribute('data-section');
+                    
+                    if (module) {
+                        showModule(parseInt(module));
+                    } else if (section) {
+                        showSection(section);
+                    }
+                    
+                    // Update active state
+                    navLinks.forEach(l => l.classList.remove('active'));
+                    this.classList.add('active');
+                });
+            });
+
+            // Initialize tests
+            initTests();
+            
+            // Initialize games
+            initGames();
+            
+            // Initialize glossary
+            initGlossary();
+            
+            // Initialize simulator
+            initSimulator();
+        }
+
+        // Show specific module
+        function showModule(moduleNumber) {
+            state.currentModule = moduleNumber;
+            
+            // Hide all modules
+            modules.forEach(module => {
+                module.classList.remove('active');
+            });
+            
+            // Show selected module
+            const moduleToShow = document.getElementById(`module${moduleNumber}`);
+            if (moduleToShow) {
+                moduleToShow.classList.add('active');
+            } else {
+                // Show games, timeline, glossary or simulator
+                const sectionToShow = document.getElementById(moduleNumber);
+                if (sectionToShow) {
+                    sectionToShow.classList.add('active');
+                }
+            }
+            
+            // Update progress
+            updateProgress();
+        }
+
+        // Show specific section
+        function showSection(sectionId) {
+            // Hide all modules
+            modules.forEach(module => {
+                module.classList.remove('active');
+            });
+            
+            // Show selected section
+            const sectionToShow = document.getElementById(sectionId);
+            if (sectionToShow) {
+                sectionToShow.classList.add('active');
+            }
+        }
+
+        // Update progress bar
+        function updateProgress() {
+            const totalModules = 5;
+            const completedCount = state.completedModules.size;
+            const progress = (completedCount / totalModules) * 100;
+            
+            progressFill.style.width = `${progress}%`;
+            progressPercent.textContent = `${Math.round(progress)}%`;
+            
+            // Award badges based on progress
+            awardBadges();
+        }
+
+        // Award badges based on progress and scores
+        function awardBadges() {
+            const totalModules = 5;
+            const completedCount = state.completedModules.size;
+            
+            // Badge 1: Complete first module
+            if (completedCount >= 1 && !state.badges.badge1) {
+                unlockBadge('badge1', '隆Felicidades! Has completado tu primer m贸dulo de l贸gica.');
+            }
+            
+            // Badge 2: Complete first 3 modules
+            if (completedCount >= 3 && !state.badges.badge2) {
+                unlockBadge('badge2', '隆Impresionante! Has dominado los conceptos b谩sicos de la l贸gica proposicional.');
+            }
+            
+            // Badge 3: Complete all modules
+            if (completedCount >= totalModules && !state.badges.badge3) {
+                unlockBadge('badge3', '隆Eres un experto! Has completado todos los m贸dulos del curso.');
+            }
+            
+            // Badge 4: Score 100% in any module
+            const perfectModules = Object.keys(state.scores).filter(key => 
+                key.startsWith('module') && state.scores[key] === 100
+            );
+            if (perfectModules.length > 0 && !state.badges.badge4) {
+                unlockBadge('badge4', '隆Perfecci贸n! Has obtenido 100% en al menos un m贸dulo.');
+            }
+            
+            // Badge 5: Score 100% in all modules
+            const allPerfect = Object.keys(state.scores).filter(key => key.startsWith('module'))
+                .every(key => state.scores[key] === 100);
+            if (allPerfect && perfectModules.length === totalModules && !state.badges.badge5) {
+                unlockBadge('badge5', '隆Maestro de la l贸gica! Has obtenido 100% en todos los m贸dulos.');
+            }
+            
+            // Badge 6: Complete all modules with at least 80% and complete both games
+            const allModulesCompletedWithHighScore = Object.keys(state.scores).filter(key => key.startsWith('module'))
+                .every(key => state.scores[key] >= 80);
+            const gamesCompleted = state.scores.matchGame > 0 && state.scores.tableGame > 0;
+            
+            if (completedCount >= totalModules && allModulesCompletedWithHighScore && gamesCompleted && !state.badges.badge6) {
+                unlockBadge('badge6', '隆Gran Maestro L贸gico! Has dominado todos los aspectos del curso con excelencia.');
+            }
+        }
+
+        // Unlock a badge
+        function unlockBadge(badgeId, message) {
+            state.badges[badgeId] = true;
+            const badge = document.getElementById(badgeId);
+            if (badge) {
+                badge.classList.remove('locked');
+                badge.classList.add('unlocked');
+            }
+            
+            // Show achievement notification
+            achievementNotification.textContent = `隆${badge.getAttribute('data-name')} desbloqueado!`;
+            achievementNotification.classList.add('show');
+            
+            setTimeout(() => {
+                achievementNotification.classList.remove('show');
+            }, 3000);
+        }
+
+        // Initialize tests
+        function initTests() {
+            // Test 1
+            const submitTest1 = document.getElementById('submit-test1');
+            const resetTest1 = document.getElementById('reset-test1');
+            
+            submitTest1.addEventListener('click', function() {
+                evaluateTest(1, 3);
+            });
+            
+            resetTest1.addEventListener('click', function() {
+                resetTest(1);
+            });
+            
+            // Test 2
+            const submitTest2 = document.getElementById('submit-test2');
+            const resetTest2 = document.getElementById('reset-test2');
+            
+            submitTest2.addEventListener('click', function() {
+                evaluateTest(2, 3);
+            });
+            
+            resetTest2.addEventListener('click', function() {
+                resetTest(2);
+            });
+            
+            // Test 3
+            const submitTest3 = document.getElementById('submit-test3');
+            const resetTest3 = document.getElementById('reset-test3');
+            
+            submitTest3.addEventListener('click', function() {
+                evaluateTest(3, 3);
+            });
+            
+            resetTest3.addEventListener('click', function() {
+                resetTest(3);
+            });
+            
+            // Test 4
+            const submitTest4 = document.getElementById('submit-test4');
+            const resetTest4 = document.getElementById('reset-test4');
+            
+            submitTest4.addEventListener('click', function() {
+                evaluateTest(4, 3);
+            });
+            
+            resetTest4.addEventListener('click', function() {
+                resetTest(4);
+            });
+            
+            // Test 5
+            const submitTest5 = document.getElementById('submit-test5');
+            const resetTest5 = document.getElementById('reset-test5');
+            
+            submitTest5.addEventListener('click', function() {
+                evaluateTest(5, 3);
+            });
+            
+            resetTest5.addEventListener('click', function() {
+                resetTest(5);
+            });
+            
+            // Add event listeners to options
+            document.querySelectorAll('.option').forEach(option => {
+                option.addEventListener('click', function() {
+                    // Remove selected class from all options in this question
+                    const question = this.closest('.test-question');
+                    question.querySelectorAll('.option').forEach(opt => {
+                        opt.classList.remove('selected');
+                    });
+                    
+                    // Add selected class to clicked option
+                    this.classList.add('selected');
+                });
+            });
+        }
+
+        // Evaluate test
+        function evaluateTest(testNumber, totalQuestions) {
+            const questions = document.querySelectorAll(`#module${testNumber} .test-question`);
+            let correctAnswers = 0;
+            
+            questions.forEach((question, index) => {
+                const selectedOption = question.querySelector('.option.selected');
+                const feedback = question.querySelector('.feedback');
+                
+                if (selectedOption) {
+                    const isCorrect = selectedOption.getAttribute('data-correct') === 'true';
+                    
+                    if (isCorrect) {
+                        selectedOption.classList.add('correct');
+                        feedback.textContent = '隆Correcto! Excelente trabajo.';
+                        feedback.classList.add('correct');
+                        feedback.classList.remove('incorrect');
+                        correctAnswers++;
+                    } else {
+                        selectedOption.classList.add('incorrect');
+                        feedback.textContent = 'Incorrecto. La respuesta correcta es: ' + 
+                            question.querySelector('.option[data-correct="true"]').textContent;
+                        feedback.classList.add('incorrect');
+                        feedback.classList.remove('correct');
+                    }
+                } else {
+                    feedback.textContent = 'No has seleccionado ninguna respuesta.';
+                    feedback.classList.add('incorrect');
+                    feedback.classList.remove('correct');
+                }
+                
+                feedback.style.display = 'block';
+            });
+            
+            // Calculate score
+            const score = Math.round((correctAnswers / totalQuestions) * 100);
+            state.scores[`module${testNumber}`] = score;
+            
+            // Display score
+            const scoreElement = document.getElementById(`score${testNumber}`);
+            scoreElement.textContent = `Tu puntuaci贸n: ${score}% (${correctAnswers} de ${totalQuestions} respuestas correctas)`;
+            
+            // Mark module as completed if score >= 70
+            if (score >= 70) {
+                state.completedModules.add(testNumber);
+                const navLink = document.querySelector(`.nav-link[data-module="${testNumber}"]`);
+                if (navLink) {
+                    navLink.classList.add('completed');
+                }
+            }
+            
+            // Update progress
+            updateProgress();
+        }
+
+        // Reset test
+        function resetTest(testNumber) {
+            const questions = document.querySelectorAll(`#module${testNumber} .test-question`);
+            
+            questions.forEach(question => {
+                // Remove all classes from options
+                question.querySelectorAll('.option').forEach(option => {
+                    option.classList.remove('selected', 'correct', 'incorrect');
+                });
+                
+                // Hide feedback
+                const feedback = question.querySelector('.feedback');
+                feedback.style.display = 'none';
+            });
+            
+            // Reset score display
+            const scoreElement = document.getElementById(`score${testNumber}`);
+            scoreElement.textContent = 'Tu puntuaci贸n aparecer谩 aqu铆';
+        }
+
+        // Initialize games
+        function initGames() {
+            // Match game
+            const matchItems = document.querySelectorAll('.match-item');
+            const dropZones = document.querySelectorAll('.drop-zone');
+            const checkMatch = document.getElementById('check-match');
+            const resetMatch = document.getElementById('reset-match');
+            
+            // Add drag and drop functionality
+            matchItems.forEach(item => {
+                item.addEventListener('dragstart', function(e) {
+                    e.dataTransfer.setData('text/plain', this.getAttribute('data-term'));
+                    this.classList.add('dragging');
+                });
+                
+                item.addEventListener('dragend', function() {
+                    this.classList.remove('dragging');
+                });
+            });
+            
+            dropZones.forEach(zone => {
+                zone.addEventListener('dragover', function(e) {
+                    e.preventDefault();
+                    this.classList.add('drag-over');
+                });
+                
+                zone.addEventListener('dragleave', function() {
+                    this.classList.remove('drag-over');
+                });
+                
+                zone.addEventListener('drop', function(e) {
+                    e.preventDefault();
+                    this.classList.remove('drag-over');
+                    
+                    const term = e.dataTransfer.getData('text/plain');
+                    const draggedItem = document.querySelector(`.match-item[data-term="${term}"]`);
+                    
+                    // Check if this is the correct drop zone
+                    if (this.getAttribute('data-definition') === term) {
+                        // Create a copy of the item content
+                        const itemContent = draggedItem.textContent;
+                        
+                        // Remove the original item
+                        draggedItem.parentNode.removeChild(draggedItem);
+                        
+                        // Add the content to the drop zone
+                        this.textContent = itemContent;
+                        this.classList.add('matched');
+                        this.setAttribute('data-matched-term', term);
+                    } else {
+                        // If incorrect, just remove the dragging class
+                        const originalItem = document.querySelector(`.match-item[data-term="${term}"]`);
+                        if (originalItem) {
+                            originalItem.classList.remove('dragging');
+                        }
+                    }
+                });
+            });
+            
+            // Check match answers
+            checkMatch.addEventListener('click', function() {
+                let correctMatches = 0;
+                const totalMatches = dropZones.length;
+                
+                dropZones.forEach(zone => {
+                    const term = zone.getAttribute('data-definition');
+                    const matchedTerm = zone.getAttribute('data-matched-term');
+                    
+                    if (term === matchedTerm) {
+                        correctMatches++;
+                    }
+                });
+                
+                // Calculate score
+                const score = Math.round((correctMatches / totalMatches) * 100);
+                state.scores.matchGame = score;
+                
+                // Display score
+                const scoreElement = document.getElementById('match-score');
+                scoreElement.textContent = `Tu puntuaci贸n: ${score}% (${correctMatches} de ${totalMatches} emparejamientos correctos)`;
+                
+                // Provide feedback
+                if (score === 100) {
+                    scoreElement.style.color = 'green';
+                } else if (score >= 70) {
+                    scoreElement.style.color = 'orange';
+                } else {
+                    scoreElement.style.color = 'red';
+                }
+            });
+            
+            // Reset match game
+            resetMatch.addEventListener('click', function() {
+                // Clear all drop zones
+                dropZones.forEach(zone => {
+                    zone.textContent = zone.getAttribute('data-definition');
+                    zone.classList.remove('matched');
+                    zone.removeAttribute('data-matched-term');
+                });
+                
+                // Recreate all match items
+                const leftColumn = document.querySelector('.match-game .match-column:first-child');
+                
+                // Clear current items
+                leftColumn.innerHTML = '';
+                
+                // Recreate items
+                const terms = ['proposicion', 'conjuncion', 'condicional', 'inferencia', 'tautologia'];
+                const labels = ['Proposici贸n', 'Conjunci贸n', 'Condicional', 'Inferencia', 'Tautolog铆a'];
+                
+                for (let i = 0; i < terms.length; i++) {
+                    const item = document.createElement('div');
+                    item.className = 'match-item';
+                    item.setAttribute('draggable', 'true');
+                    item.setAttribute('data-term', terms[i]);
+                    item.textContent = labels[i];
+                    
+                    item.addEventListener('dragstart', function(e) {
+                        e.dataTransfer.setData('text/plain', this.getAttribute('data-term'));
+                        this.classList.add('dragging');
+                    });
+                    
+                    item.addEventListener('dragend', function() {
+                        this.classList.remove('dragging');
+                    });
+                    
+                    leftColumn.appendChild(item);
+                }
+                
+                // Reset score
+                const scoreElement = document.getElementById('match-score');
+                scoreElement.textContent = 'Tu puntuaci贸n aparecer谩 aqu铆';
+                scoreElement.style.color = 'inherit';
+            });
+            
+            // Table game
+            const checkTable = document.getElementById('check-table');
+            const resetTable = document.getElementById('reset-table');
+            
+            checkTable.addEventListener('click', function() {
+                let correctAnswers = 0;
+                const totalCells = 16; // 8 rows 脳 2 columns to fill
+                
+                // Correct answers for (p 鈭?q) 鈫?r
+                const correctAnswersTable = [
+                    // Row 1: p=V, q=V, r=V
+                    {row: 1, col: 4, value: 'V'}, // p 鈭?q
+                    {row: 1, col: 5, value: 'V'}, // (p 鈭?q) 鈫?r
+                    
+                    // Row 2: p=V, q=V, r=F
+                    {row: 2, col: 4, value: 'V'}, // p 鈭?q
+                    {row: 2, col: 5, value: 'F'}, // (p 鈭?q) 鈫?r
+                    
+                    // Row 3: p=V, q=F, r=V
+                    {row: 3, col: 4, value: 'F'}, // p 鈭?q
+                    {row: 3, col: 5, value: 'V'}, // (p 鈭?q) 鈫?r
+                    
+                    // Row 4: p=V, q=F, r=F
+                    {row: 4, col: 4, value: 'F'}, // p 鈭?q
+                    {row: 4, col: 5, value: 'V'}, // (p 鈭?q) 鈫?r
+                    
+                    // Row 5: p=F, q=V, r=V
+                    {row: 5, col: 4, value: 'F'}, // p 鈭?q
+                    {row: 5, col: 5, value: 'V'}, // (p 鈭?q) 鈫?r
+                    
+                    // Row 6: p=F, q=V, r=F
+                    {row: 6, col: 4, value: 'F'}, // p 鈭?q
+                    {row: 6, col: 5, value: 'V'}, // (p 鈭?q) 鈫?r
+                    
+                    // Row 7: p=F, q=F, r=V
+                    {row: 7, col: 4, value: 'F'}, // p 鈭?q
+                    {row: 7, col: 5, value: 'V'}, // (p 鈭?q) 鈫?r
+                    
+                    // Row 8: p=F, q=F, r=F
+                    {row: 8, col: 4, value: 'F'}, // p 鈭?q
+                    {row: 8, col: 5, value: 'V'}  // (p 鈭?q) 鈫?r
+                ];
+                
+                // Check each cell
+                correctAnswersTable.forEach(answer => {
+                    const select = document.querySelector(`.truth-value[data-row="${answer.row}"][data-col="${answer.col}"]`);
+                    if (select && select.value === answer.value) {
+                        select.style.backgroundColor = '#d4edda'; // Light green for correct
+                        select.style.borderColor = '#28a745';
+                        correctAnswers++;
+                    } else if (select) {
+                        select.style.backgroundColor = '#f8d7da'; // Light red for incorrect
+                        select.style.borderColor = '#dc3545';
+                    }
+                });
+                
+                // Calculate score
+                const score = Math.round((correctAnswers / totalCells) * 100);
+                state.scores.tableGame = score;
+                
+                // Display score
+                const scoreElement = document.getElementById('table-score');
+                scoreElement.textContent = `Tu puntuaci贸n: ${score}% (${correctAnswers} de ${totalCells} celdas correctas)`;
+                
+                // Provide feedback
+                if (score === 100) {
+                    scoreElement.style.color = 'green';
+                } else if (score >= 70) {
+                    scoreElement.style.color = 'orange';
+                } else {
+                    scoreElement.style.color = 'red';
+                }
+            });
+            
+            // Reset table game
+            resetTable.addEventListener('click', function() {
+                // Reset all selects
+                document.querySelectorAll('.truth-value').forEach(select => {
+                    select.value = '';
+                    select.style.backgroundColor = 'white';
+                    select.style.borderColor = '#dee2e6';
+                });
+                
+                // Reset score
+                const scoreElement = document.getElementById('table-score');
+                scoreElement.textContent = 'Tu puntuaci贸n aparecer谩 aqu铆';
+                scoreElement.style.color = 'inherit';
+            });
+        }
+
+        // Initialize glossary
+        function initGlossary() {
+            const glossaryTerms = document.querySelectorAll('.glossary-term');
+            
+            glossaryTerms.forEach(term => {
+                term.addEventListener('click', function() {
+                    // Toggle active class
+                    this.classList.toggle('active');
+                    
+                    // Close other terms if desired
+                    // glossaryTerms.forEach(t => {
+                    //     if (t !== this) {
+                    //         t.classList.remove('active');
+                    //     }
+                    // });
+                });
+            });
+        }
+
+        // Initialize simulator
+        function initSimulator() {
+            const generateTableBtn = document.getElementById('generate-table');
+            const evaluateExpressionBtn = document.getElementById('evaluate-expression');
+            
+            generateTableBtn.addEventListener('click', function() {
+                const prop1 = document.getElementById('prop1').value;
+                const prop2 = document.getElementById('prop2').value;
+                const prop3 = document.getElementById('prop3').value;
+                const operation1 = document.getElementById('operation1').value;
+                const operation2 = document.getElementById('operation2').value;
+                
+                // Generate truth table based on selections
+                let tableHTML = '<table><tr><th>p</th><th>q</th><th>r</th>';
+                
+                // Add column for operation 1
+                let op1Label = '';
+                switch(operation1) {
+                    case 'AND': op1Label = 'p 鈭?q'; break;
+                    case 'OR': op1Label = 'p 鈭?q'; break;
+                    case 'IMPLIES': op1Label = 'p 鈫?q'; break;
+                    case 'IFF': op1Label = 'p 鈫?q'; break;
+                    case 'NOTP': op1Label = '~p'; break;
+                    case 'NOTQ': op1Label = '~q'; break;
+                }
+                tableHTML += `<th>${op1Label}</th>`;
+                
+                // Add column for operation 2 if selected
+                if (operation2 !== 'NONE') {
+                    tableHTML += '<th>Resultado</th>';
+                }
+                
+                tableHTML += '</tr>';
+                
+                // Generate rows for all combinations (we'll use the selected values for demonstration)
+                // In a full implementation, you would generate all 8 combinations for 3 variables
+                tableHTML += `<tr><td>${prop1}</td><td>${prop2}</td><td>${prop3}</td>`;
+                
+                // Calculate operation 1
+                let op1Result = calculateOperation(operation1, prop1, prop2);
+                tableHTML += `<td>${op1Result}</td>`;
+                
+                // Calculate operation 2 if selected
+                if (operation2 !== 'NONE') {
+                    let op2Result = calculateOperation(operation2, op1Result, prop3);
+                    tableHTML += `<td>${op2Result}</td>`;
+                }
+                
+                tableHTML += '</tr></table>';
+                tableHTML += '<p>Nota: Esta es una demostraci贸n simplificada. En una implementaci贸n completa, se mostrar铆an todas las combinaciones posibles.</p>';
+                
+                document.getElementById('simulator-result').innerHTML = '<h4>Tabla de Verdad</h4>' + tableHTML;
+            });
+            
+            evaluateExpressionBtn.addEventListener('click', function() {
+                const expression = document.getElementById('expression').value;
+                const resultDiv = document.getElementById('expression-result');
+                const resultText = document.getElementById('result-text');
+                
+                // This is a simplified evaluator - in a real implementation, you would need a proper parser
+                // For demonstration, we'll just show a message
+                resultText.innerHTML = `
+                    <strong>Expresi贸n:</strong> ${expression}<br>
+                    <strong>Resultado:</strong> La evaluaci贸n completa de expresiones l贸gicas requiere un parser m谩s complejo.<br>
+                    <strong>Demo:</strong> Para la expresi贸n "(p 鈭?q) 鈫?r" con p=V, q=V, r=F, el resultado ser铆a F.
+                `;
+                
+                resultDiv.style.display = 'block';
+            });
+        }
+
+        // Helper function to calculate logical operations
+        function calculateOperation(operation, val1, val2) {
+            switch(operation) {
+                case 'AND':
+                    return (val1 === 'V' && val2 === 'V') ? 'V' : 'F';
+                case 'OR':
+                    return (val1 === 'V' || val2 === 'V') ? 'V' : 'F';
+                case 'IMPLIES':
+                    return (val1 === 'V' && val2 === 'F') ? 'F' : 'V';
+                case 'IFF':
+                    return (val1 === val2) ? 'V' : 'F';
+                case 'NOTP':
+                    return (val1 === 'V') ? 'F' : 'V';
+                case 'NOTQ':
+                    return (val2 === 'V') ? 'F' : 'V';
+                default:
+                    return 'F';
+            }
+        }
+
+        // Initialize the application when the page loads
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
